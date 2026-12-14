@@ -23,32 +23,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-//Added imports from assignment 4
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContent {
-            FinalExamTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            MaterialTheme(
+                colorScheme = lightColorScheme()
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    SettingsApp()
                 }
-                SettingsApp()
             }
         }
     }
@@ -57,6 +48,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsApp() {
+
     val context = LocalContext.current
 
     val dataStore = remember {
@@ -69,7 +61,7 @@ fun SettingsApp() {
         initial = null
     )
 
-    var showSettings by rememberSaveable{
+    var showSettings by rememberSaveable {
         mutableStateOf(false)
     }
 
@@ -78,8 +70,10 @@ fun SettingsApp() {
     }
 
     Scaffold(
+
         topBar = {
             TopAppBar(
+
                 title = {
                     Text(
                         if (showSettings) "Settings"
@@ -88,48 +82,58 @@ fun SettingsApp() {
                 },
 
                 navigationIcon = {
+
                     if (showSettings) {
+
                         TextButton(
                             onClick = {
                                 showSettings = false
                             }
-                        ){
-                            Text("Back")
+                        ) {
+                            Text("← Back")
                         }
                     }
                 },
 
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor =
+                        MaterialTheme.colorScheme.primaryContainer
                 )
             )
         }
 
-    ){
-        innerPadding ->
+    ) { innerPadding ->
+
         val currentSettings = settings
 
-        if (currentSettings == null){
+        if (currentSettings == null) {
+
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 contentAlignment = Alignment.Center
-            ){
+            ) {
                 CircularProgressIndicator()
             }
-        } else if (showSettings){
+
+        } else if (showSettings) {
+
             SettingsScreen(
+
                 settings = currentSettings,
 
                 modifier = Modifier.padding(innerPadding),
 
                 onUserNameChange = { name ->
+
                     coroutineScope.launch {
                         dataStore.saveUserName(name)
                     }
                 },
 
-                onRefreshIntervalChange = {
-                    interval ->
+                onRefreshIntervalChange = { interval ->
+
                     coroutineScope.launch {
                         dataStore.saveRefreshInterval(interval)
                     }
@@ -145,15 +149,19 @@ fun SettingsApp() {
                 onBack = {
                     showSettings = false
                 }
-
             )
+
         } else {
+
             HomeScreen(
+
                 settings = currentSettings,
+
                 modifier = Modifier.padding(innerPadding),
+
                 onOpenSettings = {
                     showSettings = true
-                    }
+                }
             )
         }
     }
@@ -164,7 +172,8 @@ fun HomeScreen(
     settings: UserSettings,
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit
-){
+) {
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -172,12 +181,13 @@ fun HomeScreen(
             .padding(24.dp),
 
         verticalArrangement = Arrangement.spacedBy(20.dp)
-    ){
+    ) {
+
         Text(
-            text = if (settings.userName.isBlank()){
-                "Welcome"
+            text = if (settings.userName.isBlank()) {
+                "Welcome!"
             } else {
-                "Welcome, ${settings.userName}"
+                "Welcome, ${settings.userName}!"
             },
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold
@@ -196,70 +206,75 @@ fun HomeScreen(
                 containerColor =
                     MaterialTheme.colorScheme.secondaryContainer
             ),
+
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 4.dp
             )
-        ){
+        ) {
+
             Column(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
-                        Text(
-                        text = "User Name",
-                fontSize = 14.sp
-            )
+            ) {
 
+                Text(
+                    text = "User Name",
+                    fontSize = 14.sp
+                )
+
+                Text(
+                    text = settings.userName.ifBlank {
+                        "Not set"
+                    },
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                HorizontalDivider()
+
+                Text(
+                    text = "Refresh Interval",
+                    fontSize = 14.sp
+                )
+
+                Text(
+                    text = "${settings.refreshInterval} minutes",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                HorizontalDivider()
+
+                Text(
+                    text = "Display Notifications",
+                    fontSize = 14.sp
+                )
+
+                Text(
+                    text = if (settings.displayNotifications) {
+                        "Enabled"
+                    } else {
+                        "Disabled"
+                    },
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Button(
+            onClick = onOpenSettings,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text(
-                text = settings.userName.ifBlank {
-                    "Not set"
-                },
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            HorizontalDivider()
-
-            Text(
-                text = "Refresh Interval",
-                fontSize = 14.sp
-            )
-
-            Text(
-                text = "${settings.refreshInterval} minutes",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            HorizontalDivider()
-
-            Text(
-                text = "Display Notifications",
-                fontSize = 14.sp
-            )
-
-            Text(
-                text = if (settings.displayNotifications) {
-                    "Enabled"
-                } else {
-                    "Disabled"
-                },
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
+                text = "Open Settings",
+                fontSize = 18.sp
             )
         }
     }
-
-    Button(
-        onClick = onOpenSettings,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = "Open Settings",
-            fontSize = 18.sp
-        )
-    }
 }
 
-@compostable
+@Composable
 fun SettingsScreen(
     settings: UserSettings,
     modifier: Modifier = Modifier,
@@ -267,7 +282,8 @@ fun SettingsScreen(
     onRefreshIntervalChange: (Int) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
     onBack: () -> Unit
-){
+) {
+
     var userName by rememberSaveable {
         mutableStateOf(settings.userName)
     }
@@ -280,7 +296,7 @@ fun SettingsScreen(
         mutableStateOf(settings.displayNotifications)
     }
 
-    val refreshOptions = listOf(15,30,60)
+    val refreshOptions = listOf(15, 30, 60)
 
     Column(
         modifier = modifier
@@ -289,7 +305,8 @@ fun SettingsScreen(
             .padding(24.dp),
 
         verticalArrangement = Arrangement.spacedBy(16.dp)
-    ){
+    ) {
+
         Text(
             text = "User Name",
             fontSize = 20.sp,
@@ -297,9 +314,15 @@ fun SettingsScreen(
         )
 
         OutlinedTextField(
+
             value = userName,
-            onValueChange = {newName -> userName = newName
-            onUserNameChange(newName)},
+
+            onValueChange = { newName ->
+
+                userName = newName
+
+                onUserNameChange(newName)
+            },
 
             label = {
                 Text("Enter your name")
@@ -345,12 +368,14 @@ fun SettingsScreen(
 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+
                     RadioButton(
-                        selected = refreshInterval == interval,
+
+                        selected =
+                            refreshInterval == interval,
 
                         onClick = null
                     )
-
 
                     Spacer(
                         modifier = Modifier.width(12.dp)
@@ -363,7 +388,6 @@ fun SettingsScreen(
                 }
             }
         }
-
 
         HorizontalDivider()
 

@@ -33,6 +33,12 @@ class SettingsDataStore (private val context: Context){
         )
     }
 
+    suspend fun saveUserName(userName: String)
+    {
+        context.dataStore.edit {
+            preferences -> preferences[USER_NAME] = userName
+        }
+    }
     suspend fun saveRefreshInterval(interval: Int){
 
         context.dataStore.edit {
