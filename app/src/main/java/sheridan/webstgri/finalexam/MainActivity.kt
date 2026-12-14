@@ -159,3 +159,263 @@ fun SettingsApp() {
     }
 }
 
+@Composable
+fun HomeScreen(
+    settings: UserSettings,
+    modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit
+){
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ){
+        Text(
+            text = if (settings.userName.isBlank()){
+                "Welcome"
+            } else {
+                "Welcome, ${settings.userName}"
+            },
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = "Your current settings",
+            fontSize = 18.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+
+            colors = CardDefaults.cardColors(
+                containerColor =
+                    MaterialTheme.colorScheme.secondaryContainer
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 4.dp
+            )
+        ){
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+                        Text(
+                        text = "User Name",
+                fontSize = 14.sp
+            )
+
+            Text(
+                text = settings.userName.ifBlank {
+                    "Not set"
+                },
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            HorizontalDivider()
+
+            Text(
+                text = "Refresh Interval",
+                fontSize = 14.sp
+            )
+
+            Text(
+                text = "${settings.refreshInterval} minutes",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            HorizontalDivider()
+
+            Text(
+                text = "Display Notifications",
+                fontSize = 14.sp
+            )
+
+            Text(
+                text = if (settings.displayNotifications) {
+                    "Enabled"
+                } else {
+                    "Disabled"
+                },
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+
+    Button(
+        onClick = onOpenSettings,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "Open Settings",
+            fontSize = 18.sp
+        )
+    }
+}
+
+@compostable
+fun SettingsScreen(
+    settings: UserSettings,
+    modifier: Modifier = Modifier,
+    onUserNameChange: (String) -> Unit,
+    onRefreshIntervalChange: (Int) -> Unit,
+    onNotificationsChange: (Boolean) -> Unit,
+    onBack: () -> Unit
+){
+    var userName by rememberSaveable {
+        mutableStateOf(settings.userName)
+    }
+
+    var refreshInterval by rememberSaveable {
+        mutableStateOf(settings.refreshInterval)
+    }
+
+    var displayNotifications by rememberSaveable {
+        mutableStateOf(settings.displayNotifications)
+    }
+
+    val refreshOptions = listOf(15,30,60)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ){
+        Text(
+            text = "User Name",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        OutlinedTextField(
+            value = userName,
+            onValueChange = {newName -> userName = newName
+            onUserNameChange(newName)},
+
+            label = {
+                Text("Enter your name")
+            },
+
+            singleLine = true,
+
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        HorizontalDivider()
+
+        Text(
+            text = "Refresh Interval",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Column(
+            modifier = Modifier.selectableGroup()
+        ) {
+
+            refreshOptions.forEach { interval ->
+
+                Row(
+
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .selectable(
+                            selected =
+                                refreshInterval == interval,
+
+                            onClick = {
+
+                                refreshInterval = interval
+
+                                onRefreshIntervalChange(interval)
+                            },
+
+                            role = Role.RadioButton
+                        ),
+
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = refreshInterval == interval,
+
+                        onClick = null
+                    )
+
+
+                    Spacer(
+                        modifier = Modifier.width(12.dp)
+                    )
+
+                    Text(
+                        text = "$interval min",
+                        fontSize = 18.sp
+                    )
+                }
+            }
+        }
+
+
+        HorizontalDivider()
+
+        Text(
+            text = "Notifications",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Checkbox(
+
+                checked = displayNotifications,
+
+                onCheckedChange = { checked ->
+
+                    displayNotifications = checked
+
+                    onNotificationsChange(checked)
+                }
+            )
+
+            Text(
+                text = "Display Notifications",
+                fontSize = 18.sp
+            )
+        }
+
+        Button(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                text = "Back to Home",
+                fontSize = 18.sp
+            )
+        }
+
+        Text(
+            text = "Changes are saved automatically.",
+
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+            fontSize = 14.sp,
+
+            modifier = Modifier.align(
+                Alignment.CenterHorizontally
+            )
+        )
+    }
+}
